@@ -169,14 +169,21 @@
       background: rgba(0,0,0,.12);
       margin-bottom: 12px;
     }
+    .doc-table{ width:100%; border-collapse:collapse; table-layout:fixed; }
+    .doc-table td{ padding:0; vertical-align:top; }
+    .doc .doc-header .doc-title{ font-size:15px; font-weight:700; margin-bottom:4px; }
+    .doc .doc-header .doc-site{ font-size:12px; color:var(--muted); margin-bottom:10px; }
     .doc .doc-header .line1{
-      display:flex; flex-wrap:wrap; gap:10px 14px;
-      align-items:center; justify-content:space-between;
+      display:grid; grid-template-columns:1fr 1fr; gap:8px 14px;
+      align-items:start;
     }
-    .doc .doc-header .meta{ color: var(--muted); font-size: 12px; }
-    .doc .doc-header .meta b{ color: var(--ink); }
-    .doc .doc-header .note{
-      margin-top: 8px; color: var(--muted); font-size: 12px; white-space:pre-wrap;
+    .doc .doc-header .meta{ color: var(--ink); font-size: 14px; overflow-wrap:anywhere; }
+    .doc .doc-header .meta b{ font-weight:700; }
+    .doc .doc-header .patient{ grid-column:1 / -1; font-size:19px; }
+    .doc .doc-header .date{ font-size:16px; }
+    .doc .note{
+      padding:8px 10px; margin-bottom:10px; color:var(--ink); font-size:13px;
+      white-space:pre-wrap; overflow-wrap:anywhere; border:1px solid var(--line); border-radius:10px;
     }
 
     .block{
@@ -232,35 +239,32 @@
       border-radius: 14px; background: rgba(0,0,0,.10);
     }
 
-    .printFooter{ display:none; }
-    .pf-left{ font-size: 9px; }
-
     @media print{
-      body{ background:#fff; color:#000; }
+      html,body{ height:auto; background:#fff; color:#000; }
       .wrap{ max-width:none; padding:0; }
       header, .grid > .card { display:none !important; }
       .grid{ display:block; }
-      .preview{ border:none; box-shadow:none; }
+      .preview{ border:none; box-shadow:none; overflow:visible; }
       .preview .toolbar{ display:none !important; }
       .doc{ padding:0; background:#fff; }
-      .doc .doc-header{ border: 1px solid #000; background:#fff; }
+      .doc-table thead{ display:table-header-group; break-inside:avoid; }
+      .doc-table tbody{ display:table-row-group; }
+      .doc-table .module-row{ break-inside:avoid; page-break-inside:avoid; }
+      .doc .doc-header{ border: 1px solid #000; background:#fff; padding:9px 12px; margin-bottom:10px; }
+      .doc .doc-header .doc-title{ font-size:13pt; }
+      .doc .doc-header .doc-site{ color:#000; font-size:10pt; margin-bottom:7px; }
+      .doc .doc-header .line1{ gap:4px 16px; }
+      .doc .doc-header .meta{ color:#000; font-size:11pt; }
+      .doc .doc-header .patient{ font-size:15pt; }
+      .doc .doc-header .date{ font-size:12pt; }
+      .doc .note{ color:#000; border-color:#000; }
+      .block .metaLine, .block .metaLine b{ color:#000; }
       .block{ border: 1px solid #000; background:#fff; }
       .block h4 .tag{ border: 1px solid #000; background:#fff; color:#000; }
       .item{ border: 1px solid #000; background:#fff; }
       .box{ border-color:#000; }
       .item span{ color:#000; }
       .empty{ border: 1px dashed #000; background:#fff; color:#000; }
-      .printFooter{
-        display:flex !important;
-        position: fixed;
-        left: 12mm;
-        right: 12mm;
-        bottom: 8mm;
-        justify-content: flex-start;
-        align-items: center;
-        font-size: 9px;
-        color: #000;
-      }
       @page{ margin: 12mm; }
     }
   </style>
@@ -272,7 +276,7 @@
       <div class="brand">
         <h1>Check-list Réanimation — Relève</h1>
         <div class="sitehead">Réanimation pédiatrique - St Pierre - CHU Réunion</div>
-        <p>Outil autonome. Sélection des modules → génération d’un document imprimable A4. Éviter les données nominatives si possible.</p>
+        <p>Outil autonome. Sélection des modules → génération d’un document imprimable A4.</p>
       </div>
       <div class="pill"><span>Accès :</span> <b>Lecteur I:\</b></div>
     </header>
@@ -326,6 +330,17 @@
             <div>
               <label class="small">Équipe</label>
               <input id="team" type="text" placeholder="Ex : J / N — Montante" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label class="small" for="ideOut">Nom de l’IDE sortant</label>
+              <input id="ideOut" type="text" placeholder="Nom et prénom" />
+            </div>
+            <div>
+              <label class="small" for="ideIn">Nom de l’IDE entrant</label>
+              <input id="ideIn" type="text" placeholder="Nom et prénom" />
             </div>
           </div>
 
@@ -395,7 +410,7 @@
         ]},
       { id: 3, title: "Voies aériennes / Ventilation invasive (VI)", subtitle:"Sonde, ventilateur, capno, aspiration",
         items:[
-          "Proclive > 30°",
+          "Position conforme à la prescription médicale",
           "Sonde (TT/trachéo), calibre, repère",
           "Fixation OK",
           "Pression ballonnet contrôlée",
@@ -427,10 +442,10 @@
           "Type/voie connus",
           "Pansement propre, occlusif, site sans inflammation",
           "Lumières identifiées (usage de chaque voie) + lignes étiquetées",
-          "Verrouillages/clamps conformes",
+          "Verrouillage/Clampage conformes à la prescription médicale",
           "Surveillance spécifique (saignement, thrombose, infection) rappelée",
           "Dernier pansement refait il y a moins de 8 jours",
-          "Changement de ligne effectué (Mardi et Vendredi)"
+          "Changement de ligne programmée"
         ]},
       { id: 7, title: "Cathéter artériel", subtitle:"Courbe, purge, zéro/level, alarmes",
         items:[
@@ -482,7 +497,7 @@
         items:[
           "Pansement propre, étanche",
           "Tubulures malade connectée à la cassette",
-          "Verrouillages/clamps conformes",
+          "Verrouillage/Clampage conformes à la prescription médicale",
           "Drainage liquide / bullage",
           "Témoin d’aspiration soufflet rouge de la cassette visible",
           "Niveau d’aspiration sur la cassette conforme à la prescription",
@@ -493,7 +508,7 @@
         items:[
           "Sonde correctement positionnée",
           "Circuit déclive non coudé (si applicable)",
-          "Verrouillages/clamps conformes",
+          "Verrouillage/Clampage conformes à la prescription médicale",
           "Poche de recueil déclive (sous le niveau du matelas)"
         ]},
       { id: 14, title: "Sonde gastrique", subtitle:"Fixation, repère, aspiration/déclive, NP",
@@ -501,14 +516,14 @@
           "Fixation",
           "Repère en cm",
           "Aspiration ou déclive au sac conforme à la prescription",
-          "Verrouillages/clamps conformes",
+          "Verrouillage/Clampage conformes à la prescription médicale",
           "Nutrition entérale programmée selon prescription",
           "Dernier changement de sonde il y a moins de 8 jours"
         ]},
       { id: 15, title: "Redon", subtitle:"Fixation, aspiration/siphonage, clamps",
         items:[
           "Fixation",
-          "Verrouillages/clamps conformes",
+          "Verrouillage/Clampage conformes à la prescription médicale",
           "Aspiration ou siphonage conforme à la prescription"
         ]},
       { id: 16, title: "Anti-infectieux (time-sensitive)", subtitle:"Administration + horaire clé",
@@ -621,6 +636,7 @@
           }
         });
 
+        window.addEventListener("beforeprint", () => this.generate());
         this.generate();
       },
 
@@ -652,6 +668,8 @@
           weight: document.getElementById("weight").value.trim(),
           isolation: document.getElementById("isolation").value,
           team: document.getElementById("team").value.trim(),
+          ideOut: document.getElementById("ideOut").value.trim(),
+          ideIn: document.getElementById("ideIn").value.trim(),
           notes: document.getElementById("notes").value.trim()
         };
       },
@@ -674,30 +692,29 @@
 
         const header = `
           <div class="doc-header">
+            <div class="doc-title">Check-list de relève</div>
+            <div class="doc-site">Réanimation pédiatrique - St Pierre - CHU Réunion</div>
             <div class="line1">
-              <div class="meta"><b>Check-list de relève</b> — Réanimation pédiatrique - St Pierre - CHU Réunion</div>
-              <div class="meta">${h.date ? `Date : <b>${escapeHtml(h.date)}</b>` : ""}</div>
-            </div>
-            <div class="line1" style="margin-top:8px;">
+              <div class="meta patient">Patient : <b>${escapeHtml(h.patient || "—")}</b></div>
+              <div class="meta date">Date : <b>${escapeHtml(h.date || "—")}</b></div>
               <div class="meta">Chambre/Lit : <b>${escapeHtml(h.room || "—")}</b></div>
-              <div class="meta">Patient : <b>${escapeHtml(h.patient || "—")}</b></div>
-              <div class="meta">Poids : <b>${escapeHtml(h.weight || "—")}</b></div>
+              <div class="meta">Poids (kg) : <b>${escapeHtml(h.weight || "—")}</b></div>
               <div class="meta">Isolement : <b>${escapeHtml(h.isolation || "—")}</b></div>
               <div class="meta">Équipe : <b>${escapeHtml(h.team || "—")}</b></div>
-            </div>
-            ${h.notes ? `<div class="note"><b>Notes :</b> ${escapeHtml(h.notes)}</div>` : ""}
-            <div class="printFooter">
-              <span class="pf-left">Patient : ${escapeHtml(h.patient || "—")}</span>
+              <div class="meta">IDE sortant : <b>${escapeHtml(h.ideOut || "—")}</b></div>
+              <div class="meta">IDE entrant : <b>${escapeHtml(h.ideIn || "—")}</b></div>
             </div>
           </div>
         `;
+        const notes = h.notes ? `<tr><td><div class="note"><b>Notes :</b> ${escapeHtml(h.notes)}</div></td></tr>` : "";
+        const render = rows => `<table class="doc-table" role="presentation"><thead><tr><td>${header}</td></tr></thead><tbody>${notes}${rows}</tbody></table>`;
 
         const vvcSites  = getSelectedVvcSites();
         const ktaSites  = getSelectedKtaSites();
         const periSites = getSelectedPeriSites();
 
         if (!selected.length) {
-          docEl.innerHTML = header + `<div class="empty">Aucun module sélectionné. Coche un ou plusieurs modules.</div>`;
+          docEl.innerHTML = render(`<tr><td><div class="empty">Aucun module sélectionné. Coche un ou plusieurs modules.</div></td></tr>`);
           return;
         }
 
@@ -715,7 +732,7 @@
           }
 
           return `
-            <section class="block">
+            <tr class="module-row"><td><section class="block">
               <h4>
                 <span>${escapeHtml(m.title)}</span>
                 <span class="tag">Module ${m.id}</span>
@@ -729,11 +746,11 @@
                   </div>
                 `).join("")}
               </div>
-            </section>
+            </section></td></tr>
           `;
         }).join("");
 
-        docEl.innerHTML = header + blocks;
+        docEl.innerHTML = render(blocks);
       },
 
       setAll(state) {
@@ -746,7 +763,7 @@
       },
 
       reset() {
-        ["room","patient","weight","team","notes"].forEach(id => document.getElementById(id).value = "");
+        ["room","patient","weight","team","ideOut","ideIn","notes"].forEach(id => document.getElementById(id).value = "");
         document.getElementById("date").value = todayFR();
         document.getElementById("isolation").value = "";
         MODULES.forEach(m => { const cb = document.getElementById(`m_${m.id}`); if (cb) cb.checked = false; });
@@ -778,6 +795,8 @@
             if (typeof h.patient === "string") document.getElementById("patient").value = h.patient;
             if (typeof h.weight === "string") document.getElementById("weight").value = h.weight;
             if (typeof h.team === "string") document.getElementById("team").value = h.team;
+            if (typeof h.ideOut === "string") document.getElementById("ideOut").value = h.ideOut;
+            if (typeof h.ideIn === "string") document.getElementById("ideIn").value = h.ideIn;
             if (typeof h.notes === "string") document.getElementById("notes").value = h.notes;
             if (typeof h.date === "string" && h.date) document.getElementById("date").value = h.date;
             if (typeof h.isolation === "string") document.getElementById("isolation").value = h.isolation;
