@@ -235,6 +235,23 @@
     .printFooter{ display:flex; flex-wrap:wrap; margin-top:10px; padding-top:8px; border-top:1px solid rgba(128,128,128,.3); color:var(--muted); font-size:10px; }
     .pf-left{ font-size: 9px; }
 
+    /* Cartouche clinique : identique sur écran et sur la fiche imprimée */
+    .doc .doc-header{padding:0; border:2px solid #6c8ca7; background:#f7fbff; border-radius:12px; overflow:hidden; color:#152b3b; box-shadow:0 2px 8px rgba(0,0,0,.12); margin-bottom:18px;}
+    .document-heading{padding:15px 19px 13px; background:#123e5c; color:#fff; border-bottom:3px solid #42acc2;}
+    .document-kicker{font-size:11px; font-weight:700; letter-spacing:1.2px; opacity:.87;}
+    .document-title{font-size:21px; font-weight:800; letter-spacing:.35px; margin:4px 0 2px; line-height:1.2;}
+    .document-subtitle{font-size:12px; font-weight:500; opacity:.94;}
+    .identity-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; padding:15px;}
+    .identity-field{background:white; border:1px solid #b1c8d7; border-left:4px solid #3585a1; border-radius:7px; padding:10px 11px; min-height:67px; min-width:0;}
+    .identity-field.patient-field{grid-column:span 2;}
+    .identity-field.ide-field{grid-column:span 2; border-left-color:#12756b;}
+    .identity-label{display:block; text-transform:uppercase; font-weight:750; font-size:10px; letter-spacing:.65px; color:#3e6074; line-height:1.3; margin-bottom:5px;}
+    .identity-field strong{display:block; color:#0d2537; font-size:16px; font-weight:800; line-height:1.25; overflow-wrap:anywhere;}
+    .patient-field strong{font-size:19px;}
+    .handover-notes{margin:0 15px 15px; border:1px solid #b1c8d7; border-radius:7px; background:#fff; padding:10px 12px; color:#142f40; font-size:13px; white-space:pre-wrap;}
+    .printFooter{justify-content:center; text-align:center; font-size:10px;}
+    @media(max-width:650px){.identity-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.identity-field.patient-field,.identity-field.ide-field{grid-column:span 2;}.document-title{font-size:19px;}}
+
     @media print{
       body{ background:#fff; color:#000; }
       .wrap{ max-width:none; padding:0; }
@@ -262,7 +279,29 @@
         color: #000;
         background: #fff;
       }
-      @page{ margin: 12mm 12mm 19mm; }
+      .doc .doc-header{border:2px solid #385366!important; border-radius:0; background:#fff!important; box-shadow:none; break-inside:avoid; page-break-inside:avoid; margin-bottom:13px; print-color-adjust:exact; -webkit-print-color-adjust:exact;}
+      .document-heading{background:#e8f0f5!important; color:#102f45!important; border-bottom:2px solid #385366; padding:9px 13px;}
+      .document-kicker{font-size:9pt; color:#385366; opacity:1;}
+      .document-title{font-size:17pt; color:#102f45;}
+      .document-subtitle{font-size:9pt; color:#28485c; opacity:1;}
+      .identity-grid{grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; padding:10px;}
+      .identity-field{border:1px solid #647c8b; border-left:3px solid #38657c; border-radius:2px; min-height:55px; padding:7px 8px; background:#fff!important;}
+      .identity-field.ide-field{border-left:3px solid #1e6860;}
+      .identity-label{font-size:8pt; color:#29485a; margin-bottom:4px;}
+      .identity-field strong{font-size:12pt; color:#101c26;}
+      .identity-field.patient-field strong{font-size:14pt;}
+      .handover-notes{margin:0 10px 10px; padding:7px 9px; background:#fff!important; color:#111; font-size:10pt;}
+      .block{border:1px solid #708694; padding:9px 10px; margin-bottom:8px; break-inside:avoid; page-break-inside:avoid; border-radius:4px;}
+      .block h4{font-size:12pt; color:#102f45; padding-bottom:6px; border-bottom:1px solid #9db1bd;}
+      .block h4 .tag{font-size:8pt; padding:3px 7px;}
+      .block .metaLine{font-size:9pt; color:#1b3341;}
+      .items{gap:4px;}
+      .item{border:0; border-bottom:1px solid #d5dde2; background:white!important; border-radius:0; padding:4px 3px; gap:9px;}
+      .item:last-child{border-bottom:0;}
+      .item span{font-size:9.5pt; line-height:1.3; color:#141b20!important;}
+      .box{height:14px; width:14px; border:1.6px solid #222;}
+      .printFooter{border-top:1px solid #536775; padding-top:4px; font-size:8pt;}
+      @page{ size:A4 portrait; margin: 11mm 12mm 18mm; }
     }
   </style>
 </head>
@@ -274,7 +313,7 @@
         <h1>Check-list Réanimation — Relève</h1>
         <div class="sitehead">Réanimation et Soins Intensifs Polyvalents Pédiatriques — CHU Réunion Sud</div>
         <div class="sitehead">Conception : Dr Benjamin Dusang</div>
-        <p>Outil autonome. Sélection des modules puis génération d’un document imprimable A4.</p>
+        <p>Outil autonome. Sélection des modules → génération d’un document imprimable A4.</p>
       </div>
       <div class="pill"><span>Accès :</span> <b>Lecteur I:\</b></div>
     </header>
@@ -683,23 +722,25 @@
 
         const header = `
           <div class="doc-header">
-            <div class="line1">
-              <div class="meta"><b>Check-list de relève</b> — Réanimation et Soins Intensifs Polyvalents Pédiatriques — CHU Réunion Sud</div>
-              <div class="meta">${h.date ? `Date : <b>${escapeHtml(h.date)}</b>` : ""}</div>
+            <div class="document-heading">
+              <div class="document-kicker">CHU RÉUNION SUD · SOINS CRITIQUES PÉDIATRIQUES</div>
+              <div class="document-title">CHECK-LIST DE RELÈVE INFIRMIÈRE</div>
+              <div class="document-subtitle">Réanimation et Soins Intensifs Polyvalents Pédiatriques</div>
             </div>
-            <div class="line1" style="margin-top:8px;">
-              <div class="meta">Chambre/Lit : <b>${escapeHtml(h.room || "—")}</b></div>
-              <div class="meta">Patient : <b>${escapeHtml(h.patient || "—")}</b></div>
-              <div class="meta">Poids : <b>${escapeHtml(h.weight || "—")}</b></div>
-              <div class="meta">Isolement : <b>${escapeHtml(h.isolation || "—")}</b></div>
-              <div class="meta">Équipe : <b>${escapeHtml(h.team || "—")}</b></div>
-              <div class="meta">IDE sortant : <b>${escapeHtml(h.ideOut || "—")}</b></div>
-              <div class="meta">IDE entrant : <b>${escapeHtml(h.ideIn || "—")}</b></div>
+            <div class="identity-grid">
+              <div class="identity-field patient-field"><span class="identity-label">Patient · Prénom et nom</span><strong>${escapeHtml(h.patient || "—")}</strong></div>
+              <div class="identity-field"><span class="identity-label">Chambre / Lit</span><strong>${escapeHtml(h.room || "—")}</strong></div>
+              <div class="identity-field"><span class="identity-label">Date de la relève</span><strong>${escapeHtml(h.date || "—")}</strong></div>
+              <div class="identity-field"><span class="identity-label">Poids</span><strong>${escapeHtml(h.weight || "—")}${h.weight ? " kg" : ""}</strong></div>
+              <div class="identity-field"><span class="identity-label">Isolement</span><strong>${escapeHtml(h.isolation || "—")}</strong></div>
+              <div class="identity-field"><span class="identity-label">Équipe / Poste</span><strong>${escapeHtml(h.team || "—")}</strong></div>
+              <div class="identity-field ide-field"><span class="identity-label">IDE sortant</span><strong>${escapeHtml(h.ideOut || "—")}</strong></div>
+              <div class="identity-field ide-field"><span class="identity-label">IDE entrant</span><strong>${escapeHtml(h.ideIn || "—")}</strong></div>
             </div>
-            ${h.notes ? `<div class="note"><b>Notes :</b> ${escapeHtml(h.notes)}</div>` : ""}
-            <div class="printFooter">
-              <span class="pf-left">© 2026 Benjamin Dusang — Réanimation et Soins Intensifs Polyvalents Pédiatriques — CHU Réunion Sud · Tous droits réservés.</span>
-            </div>
+            ${h.notes ? `<div class="handover-notes"><span class="identity-label">Consignes / Points de vigilance</span><div>${escapeHtml(h.notes)}</div></div>` : ""}
+          </div>
+          <div class="printFooter" aria-label="Mentions de conception">
+            <span class="pf-left">© 2026 Dr Benjamin Dusang · Réanimation et Soins Intensifs Polyvalents Pédiatriques — CHU Réunion Sud · Tous droits réservés.</span>
           </div>
         `;
 
